@@ -1,0 +1,8 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: acapp
+  description: ac domain app
+spec:
+  domain: demo
+  owner: group:default/martin sauve
