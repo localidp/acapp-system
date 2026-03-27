@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: acapp-airline-code-qa
+  namespace: openshift-gitops
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  labels:
+    system: acapp
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/localidp/developer-charts
+    targetRevision: HEAD
+    path: quarkus-application
+    helm:
+      values: |
+        system: acapp
+        component: airline-code
+        environment: qa
+        image:
+          tag: latest
+        replicaCount: 0
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: acapp-qa
+  syncPolicy:
+    automated: 
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=false
+    - RespectIgnoreDifferences=true
+    - ApplyOutOfSyncOnly=true
+    retry:
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 10m
